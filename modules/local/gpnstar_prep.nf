@@ -1,4 +1,4 @@
-process MOD_GPNSTAR_PREP {
+process GPNSTAR_PREP {
     tag "$file(params.input_tsv).baseName"
     publishDir { params.publish_by_step ? "$params.outdir/gpnstar_prep" : params.outdir }, mode: 'copy', overwrite: true
     conda "$projectDir/envs/base.yml"

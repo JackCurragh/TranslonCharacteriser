@@ -1,4 +1,4 @@
-process MOD_CODON {
+process CODON {
     tag "$file(params.input_tsv).baseName"
     publishDir { params.publish_by_step ? "$params.outdir/codon" : params.outdir }, mode: 'copy', overwrite: true
     conda "$projectDir/envs/base.yml"
@@ -12,8 +12,7 @@ process MOD_CODON {
 
     script:
     """
-    python3 \ 
-      $projectDir/bin/codon.py \
+    codon.py \
       --input $INPUT_TSV \
       --output codon.tsv
     """

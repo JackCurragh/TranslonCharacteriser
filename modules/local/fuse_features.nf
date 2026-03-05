@@ -1,4 +1,4 @@
-process MOD_FUSE_FEATURES {
+process FUSE_FEATURES {
     tag "fuse"
     publishDir { params.publish_by_step ? "$params.outdir/fused" : params.outdir }, mode: 'copy', overwrite: true
     conda "$projectDir/envs/base.yml"
@@ -12,8 +12,7 @@ process MOD_FUSE_FEATURES {
 
     script:
     """
-    python3 \ 
-      $projectDir/bin/fuse_features.py \
+    fuse_features.py \
       --features ${FILES.join(' ')} \
       --output features.tsv
     """

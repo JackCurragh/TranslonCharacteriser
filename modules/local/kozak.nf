@@ -1,4 +1,4 @@
-process MOD_KOZAK {
+process KOZAK {
     tag "$file(params.input_tsv).baseName"
     publishDir { params.publish_by_step ? "$params.outdir/kozak" : params.outdir }, mode: 'copy', overwrite: true
     conda "$projectDir/envs/base.yml"
@@ -12,8 +12,7 @@ process MOD_KOZAK {
 
     script:
     """
-    python3 \ 
-      $projectDir/bin/kozak.py \
+    kozak.py \
       --input $INPUT_TSV \
       --output kozak.tsv
     """

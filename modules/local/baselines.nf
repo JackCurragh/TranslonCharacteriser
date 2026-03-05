@@ -1,4 +1,4 @@
-process MOD_BASELINES {
+process BASELINES {
     tag "$file(params.input_tsv).baseName"
     publishDir { params.publish_by_step ? "$params.outdir/baselines" : params.outdir }, mode: 'copy', overwrite: true
     conda "$projectDir/envs/base.yml"
@@ -12,8 +12,7 @@ process MOD_BASELINES {
 
     script:
     """
-    python3 \ 
-      $projectDir/bin/baselines.py \
+    baselines.py \
       --input $INPUT_TSV \
       --output baselines.tsv
     """

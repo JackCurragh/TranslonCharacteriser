@@ -1,4 +1,4 @@
-process MOD_GLM {
+process GLM {
     tag "$file(params.input_tsv).baseName"
     publishDir { params.publish_by_step ? "$params.outdir/glm" : params.outdir }, mode: 'copy', overwrite: true
     conda "$projectDir/envs/glm.yml"
@@ -12,8 +12,7 @@ process MOD_GLM {
 
     script:
     """
-    python3 \ 
-      $projectDir/bin/glm_embed.py \
+    glm_embed.py \
       --input $INPUT_TSV \
       --output glm.tsv
     """

@@ -1,4 +1,4 @@
-process MOD_GPNSTAR {
+process GPNSTAR {
     tag "$file(params.input_tsv).baseName"
     publishDir { params.publish_by_step ? "$params.outdir/gpnstar" : params.outdir }, mode: 'copy', overwrite: true
     conda "$projectDir/envs/gpnstar.yml"

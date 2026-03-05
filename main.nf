@@ -1,55 +1,55 @@
 nextflow.enable.dsl=2
 
-include { WF_BASELINES } from './subworkflows/local/baselines'
-include { WF_PLM }       from './subworkflows/local/plm'
-include { WF_GLM }       from './subworkflows/local/glm'
-include { WF_CLUSTER }   from './subworkflows/local/cluster'
-include { WF_CLASSIFY }  from './subworkflows/local/classify'
-include { WF_GPNSTAR_PREP } from './subworkflows/local/gpnstar_prep'
-include { WF_GPNSTAR } from './subworkflows/local/gpnstar'
-include { WF_KOZAK }     from './subworkflows/local/kozak'
-include { WF_CODON }     from './subworkflows/local/codon'
-include { WF_FUSE_FEATURES } from './subworkflows/local/fuse_features'
+include { BASELINES }        from './modules/local/baselines'
+include { PLM }              from './modules/local/plm'
+include { GLM }              from './modules/local/glm'
+include { KOZAK }            from './modules/local/kozak'
+include { CODON }            from './modules/local/codon'
+include { FUSE_FEATURES }    from './modules/local/fuse_features'
+include { CLUSTER }          from './modules/local/cluster'
+include { CLASSIFY }         from './modules/local/classify'
+include { GPNSTAR_PREP }     from './modules/local/gpnstar_prep'
+include { GPNSTAR }          from './modules/local/gpnstar'
 
 workflow {
-    
     def steps = params.steps.split(/\s*,\s*/).collect{ it.trim().toLowerCase() }.findAll{ it }
     Channel.fromPath(params.input_tsv).set { CH_INPUT }
 
-    // Always compute baselines unless explicitly excluded
-    def run_baselines = steps.contains('baselines') || (!steps || steps.isEmpty())
-
+    // Source features
     CH_BASE_FEATS = Channel.empty()
-    CH_KOZAK = Channel.empty()
-    CH_CODON = Channel.empty()
-    CH_GPNSTAR = Channel.empty()
-    CH_GPNSTAR_PREP = Channel.empty()
-    CH_CODON = Channel.empty()
     CH_PLM_FEATS  = Channel.empty()
     CH_GLM_FEATS  = Channel.empty()
+    CH_KOZAK      = Channel.empty()
+    CH_CODON      = Channel.empty()
+    CH_GPNSTAR    = Channel.empty()
 
-    if (run_baselines) {
-        CH_BASE_FEATS = WF_BASELINES(CH_INPUT, params.outdir)
+    if (steps.contains('baselines') || steps.isEmpty()) {
+        BASELINES(CH_INPUT, params.outdir)
+        CH_BASE_FEATS = BASELINES.out
     }
-
     if (steps.contains('plm')) {
-        CH_PLM_FEATS = WF_PLM(CH_INPUT, params.outdir)
+        PLM(CH_INPUT, params.outdir)
+        CH_PLM_FEATS = PLM.out
     }
-
     if (steps.contains('glm')) {
-        CH_GLM_FEATS = WF_GLM(CH_INPUT, params.outdir)
-    }
-    if (steps.contains('gpnstar_prep')) {
-        CH_GPNSTAR_PREP = WF_GPNSTAR_PREP(CH_INPUT, params.outdir)
-    }
-    if (steps.contains('gpnstar')) {
-        CH_GPNSTAR = WF_GPNSTAR(CH_INPUT, params.outdir)
+        GLM(CH_INPUT, params.outdir)
+        CH_GLM_FEATS = GLM.out
     }
     if (steps.contains('kozak')) {
-        CH_KOZAK = WF_KOZAK(CH_INPUT, params.outdir)
+        KOZAK(CH_INPUT, params.outdir)
+        CH_KOZAK = KOZAK.out
     }
     if (steps.contains('codon')) {
-        CH_CODON = WF_CODON(CH_INPUT, params.outdir)
+        CODON(CH_INPUT, params.outdir)
+        CH_CODON = CODON.out
+    }
+    if (steps.contains('gpnstar')) {
+        GPNSTAR(CH_INPUT, params.outdir)
+        CH_GPNSTAR = GPNSTAR.out
+    }
+    if (steps.contains('gpnstar_prep')) {
+        GPNSTAR_PREP(CH_INPUT, params.outdir)
+        // Emits BED + map for external WGA; not fused
     }
 
     // Choose base feature source for downstream steps
@@ -74,20 +74,22 @@ workflow {
         }
         .set { CH_CHOSEN_FEATS }
 
-    // Fuse with optional modules (kozak/codon)
+    // Fuse with optional modules (kozak/codon/gpnstar)
     CH_CHOSEN_FEATS
         .mix(CH_KOZAK)
         .mix(CH_CODON)
         .mix(CH_GPNSTAR)
-        .set { CH_TO_FUSE }
+        .collect()
+        .map { lst -> lst.collect{ it[1] } } // extract files only
+        .set { CH_FILES_TO_FUSE }
 
-    CH_FUSED = WF_FUSE_FEATURES(CH_TO_FUSE, params.outdir)
+    FUSE_FEATURES(CH_FILES_TO_FUSE, params.outdir)
+    CH_FUSED = FUSE_FEATURES.out
 
     if (steps.contains('cluster')) {
-        WF_CLUSTER(CH_FUSED, params.outdir)
+        CLUSTER(CH_FUSED, params.outdir)
     }
-
     if (steps.contains('classify')) {
-        WF_CLASSIFY(CH_FUSED, CH_INPUT, params.outdir)
+        CLASSIFY(CH_FUSED, CH_INPUT, params.outdir)
     }
 }

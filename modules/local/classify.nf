@@ -1,4 +1,4 @@
-process MOD_CLASSIFY {
+process CLASSIFY {
     tag "$file(params.input_tsv).baseName"
     publishDir { params.publish_by_step ? "$params.outdir/classify" : params.outdir }, mode: 'copy', overwrite: true
     conda "$projectDir/envs/base.yml"
@@ -13,8 +13,7 @@ process MOD_CLASSIFY {
 
     script:
     """
-    python3 \ 
-      $projectDir/bin/classify.py \
+    classify.py \
       --features $FEATS \
       --input $INPUT_TSV \
       --output report.txt
