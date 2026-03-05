@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.dist/
+dist/
+.build/
+.venv/
+.venv*/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Nextflow
+work/
+.nextflow*
+.nf-test/
+.cache/
+
+# Envs
+.conda/
+.env
+
+# Artifacts/results
+artifacts/
+artifacts_nf/
+artifacts_nf_test/
+results/
+
+# OS/IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Model/windows caches
+windows*/

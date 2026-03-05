@@ -1,0 +1,6 @@
+project:
+  input_tsv: data/translons.tsv
+  output_dir: artifacts
+run:
+  steps: [baselines, cluster]
+  fail_fast: false

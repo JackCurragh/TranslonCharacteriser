@@ -1,0 +1,10 @@
+name: translon-glm
+channels: [conda-forge, pytorch]
+dependencies:
+  - python>=3.10
+  - pytorch>=2.1
+  - pip
+  - pip:
+      - transformers>=4.40
+      - pandas>=2.1
+      - numpy>=1.26

@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "translon-embeddings-nf parameters",
+  "type": "object",
+  "properties": {
+    "input_tsv": {
+      "type": "string",
+      "default": "data/translons.tsv",
+      "description": "Path to input TSV with translons."
+    },
+    "outdir": {
+      "type": "string",
+      "default": "artifacts_nf",
+      "description": "Output directory."
+    },
+    "steps": {
+      "type": "string",
+      "default": "baselines,cluster",
+      "description": "Comma-separated steps: baselines,plm,glm,kozak,codon,cluster,classify."
+    },
+    "features_source": {
+      "type": "string",
+      "default": "auto",
+      "enum": [
+        "auto",
+        "plm",
+        "glm",
+        "baselines"
+      ],
+      "description": "Primary feature source for downstream steps."
+    },
+    "publish_by_step": {
+      "type": "boolean",
+      "default": true,
+      "description": "Publish outputs under step subdirectories."
+    },
+    "gpnstar_model": {
+      "type": "string",
+      "default": "songlab/gpn-star-hg38-p243-200m",
+      "description": "Hugging Face model id (v100/m447/p243 packs)."
+    },
+    "gpnstar_windows": {
+      "type": "string",
+      "default": null,
+      "description": "Path to directory of preprocessed WGA windows (.npz per id)."
+    },
+    "gpnstar_window": {
+      "type": "integer",
+      "default": 512,
+      "description": "Window size for prep BED exports."
+    },
+    "grch38_fa": {
+      "type": "string",
+      "default": null,
+      "description": "Path to GRCh38 FASTA (optional)."
+    }
+  },
+  "required": [
+    "input_tsv"
+  ]
+}

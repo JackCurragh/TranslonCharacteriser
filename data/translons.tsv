@@ -1,0 +1,4 @@
+id	peptide	nucleotide	type	nuc_window	label
+uorf1	MNRKSV	AUGAAACGCAAAAGCGUU	uORF	acgaaggcAUGAAACGCAAAAGCGUUuuaagc	reg
+cds1	MKTFFVVL	AUGAAAACGUUUUUUGUGU	CDS	cccaaccAUGAAAACGUUUUUUGUGUcccuag	coding
+sorfA	MSSS	AUGUCCUCCUCU	sORF	aaaAUGUCCUCCUCUcaa	reg
